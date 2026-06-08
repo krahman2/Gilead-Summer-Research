@@ -1,0 +1,25 @@
+# Diff-Foley inference dependencies (lab CUDA setup)
+# Do NOT pip install -r requirements.txt (upstream pin list is brittle).
+# Prefer: bash scripts/setup_lab_env.sh
+
+# Install PyTorch separately (must match CUDA):
+#   pip install torch==1.13.1+cu117 torchvision==0.14.1+cu117 \
+#     --extra-index-url https://download.pytorch.org/whl/cu117
+
+# Install mmcv-full separately (must match torch/CUDA):
+#   pip install mmcv-full==1.7.1 \
+#     -f https://download.openmmlab.com/mmcv/dist/cu117/torch1.13/index.html
+
+pytorch-lightning==1.8.6
+omegaconf
+einops
+librosa==0.9.2
+soundfile
+opencv-python
+ftfy
+regex
+tqdm
+huggingface_hub
+
+# After the above:
+#   pip install git+https://github.com/openai/CLIP.git

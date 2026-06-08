@@ -1,0 +1,15 @@
+# Checkpoints (~6 GB) — use scripts/download_checkpoints.py
+inference/diff_foley_ckpt/
+
+# Generated outputs
+inference/generate_samples/
+inference/**/temp_folder/
+inference/tmp_folder/
+
+# Python / OS
+__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
+.venv/
+venv/
