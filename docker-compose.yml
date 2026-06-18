@@ -1,0 +1,41 @@
+version: "3.9"
+
+# Usage:
+#   GPU:  docker compose --profile gpu up   (requires NVIDIA Container Toolkit)
+#   CPU:  docker compose --profile cpu up   (no GPU, inference won't run)
+
+x-volumes: &shared-volumes
+  - ./Diff-Foley/inference/diff_foley_ckpt:/workspace/Diff-Foley/inference/diff_foley_ckpt
+  - ./Diff-Foley/inference/demo_videos:/workspace/Diff-Foley/inference/demo_videos
+  - ./Diff-Foley/inference/ablation_results:/workspace/Diff-Foley/inference/ablation_results
+  - ./AudioGRAM:/workspace/AudioGRAM
+
+services:
+  audiogram-gpu:
+    profiles: [gpu]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: audiogram:gpu
+    stdin_open: true
+    tty: true
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes: *shared-volumes
+    working_dir: /workspace/Diff-Foley/inference
+
+  audiogram-cpu:
+    profiles: [cpu]
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+    image: audiogram:cpu
+    stdin_open: true
+    tty: true
+    volumes: *shared-volumes
+    working_dir: /workspace/Diff-Foley/inference

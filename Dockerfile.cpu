@@ -1,0 +1,43 @@
+# AudioGRAM / Diff-Foley — CPU-only image (no CUDA, for setup/exploration only)
+#
+# NOTE: Inference REQUIRES a CUDA GPU. Use this image only for environment
+#       testing, reading code, or running eval scripts on pre-generated audio.
+#
+# Build:
+#   docker build -f Dockerfile.cpu -t audiogram:cpu .
+#
+# Run:
+#   docker run -it --rm \
+#     -v $(pwd)/Diff-Foley/inference/ablation_results:/workspace/Diff-Foley/inference/ablation_results \
+#     audiogram:cpu bash
+
+FROM python:3.10-slim-bookworm
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git wget curl ffmpeg libsndfile1 libgl1 \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# CPU-only PyTorch
+RUN pip install --no-cache-dir \
+    torch==1.13.1+cpu torchvision==0.14.1+cpu torchaudio==0.13.1 \
+    --extra-index-url https://download.pytorch.org/whl/cpu
+
+# CPU mmcv (lighter version)
+RUN pip install --no-cache-dir mmcv==1.7.1
+
+COPY requirements-audiogram.txt /tmp/requirements-audiogram.txt
+RUN pip install --no-cache-dir -r /tmp/requirements-audiogram.txt
+
+RUN pip install --no-cache-dir git+https://github.com/openai/CLIP.git
+RUN pip install --no-cache-dir yt-dlp
+
+WORKDIR /workspace
+COPY . /workspace
+
+RUN mkdir -p Diff-Foley/inference/ablation_results \
+             Diff-Foley/inference/generate_samples
+
+ENV PYTHONPATH="/workspace:/workspace/Diff-Foley:/workspace/Diff-Foley/inference"
+
+CMD ["bash"]

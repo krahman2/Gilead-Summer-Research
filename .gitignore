@@ -22,3 +22,33 @@ Diff-Foley/inference/tmp_folder/
 # IDE
 .idea/
 .vscode/
+
+# Conda / venv environments (large, install locally)
+difffoley-env/
+env/
+envs/
+
+# Generated audio outputs
+Diff-Foley/inference/ablation_results/
+Diff-Foley/inference/generate_samples/
+AudioGRAM/outputs/
+*.wav
+*.mp3
+
+# Downloaded / processed video
+Diff-Foley/inference/demo_videos/extra/
+*.mp4
+
+# Presentation files
+*.pptx
+*.ppt
+
+# Checkpoints and large model files
+*.ckpt
+*.pth
+*.bin
+*.safetensors
+Diff-Foley/inference/diff_foley_ckpt/
+
+# MDG external code (cloned separately)
+Diff-Foley/MDG/

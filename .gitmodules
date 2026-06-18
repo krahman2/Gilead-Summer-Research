@@ -1,0 +1,3 @@
+[submodule "GRAM"]
+	path = GRAM
+	url = https://github.com/ispamm/GRAM.git

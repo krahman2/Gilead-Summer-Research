@@ -1,8 +1,13 @@
 
 
+import numpy as _np
+if not hasattr(_np, 'float'):  # numpy >=1.24 removed np.float alias
+    _np.float = float
+
 import torch
 import clip
 import subprocess
+import shutil
 from pathlib import Path
 import os
 import cv2
@@ -18,14 +23,20 @@ import importlib
 
 
 def which_ffmpeg() -> str:
-    '''Determines the path to ffmpeg library
+    '''Determines the path to ffmpeg library (cross-platform).
 
     Returns:
-        str -- path to the library
+        str -- path to the library, or '' if not found
     '''
-    result = subprocess.run(['which', 'ffmpeg'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    ffmpeg_path = result.stdout.decode('utf-8').replace('\n', '')
-    return ffmpeg_path
+    path = shutil.which('ffmpeg')
+    if path:
+        return path
+    # Fallback: check common Windows install locations
+    candidates = [r'C:\ffmpeg\ffmpeg.exe', r'C:\ffmpeg\bin\ffmpeg.exe']
+    for c in candidates:
+        if os.path.isfile(c):
+            return c
+    return ''
 
 
 def reencode_video_with_diff_fps(video_path: str, tmp_path: str, extraction_fps: int, start_second, truncate_second) -> str:

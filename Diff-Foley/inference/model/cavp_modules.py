@@ -2,20 +2,86 @@
 
 
 import warnings
+import logging
 
 import torch
 import torch.nn as nn
-from mmcv.cnn import ConvModule, kaiming_init
-from mmcv.runner import _load_checkpoint, load_checkpoint
-from mmcv.utils import print_log
-
-import warnings
-import torch.nn as nn
 import torch.utils.checkpoint as cp
-from mmcv.cnn import (ConvModule, NonLocal3d, build_activation_layer,
-                      constant_init, kaiming_init)
-from mmcv.runner import _load_checkpoint, load_checkpoint
-from mmcv.utils import _BatchNorm
+
+# ---------------------------------------------------------------------------
+# mmcv 1.x → 2.x + mmengine compatibility shim
+# mmcv-lite 2.x: ConvModule, build_activation_layer, constant_init, kaiming_init
+#                are still in mmcv.cnn.
+# mmcv.runner and mmcv.utils were split out into mmengine in mmcv 2.x.
+# ---------------------------------------------------------------------------
+from mmcv.cnn import ConvModule, build_activation_layer
+
+try:
+    from mmcv.cnn import constant_init, kaiming_init
+except ImportError:
+    def kaiming_init(module, a=0, mode='fan_out', nonlinearity='relu',
+                     bias=0, distribution='normal'):
+        if hasattr(module, 'weight') and module.weight is not None:
+            nn.init.kaiming_normal_(module.weight, a=a, mode=mode,
+                                    nonlinearity=nonlinearity)
+        if hasattr(module, 'bias') and module.bias is not None:
+            nn.init.constant_(module.bias, bias)
+
+    def constant_init(module, val, bias=0):
+        if hasattr(module, 'weight') and module.weight is not None:
+            nn.init.constant_(module.weight, val)
+        if hasattr(module, 'bias') and module.bias is not None:
+            nn.init.constant_(module.bias, bias)
+
+try:
+    from mmcv.cnn import NonLocal3d
+except ImportError:
+    class NonLocal3d(nn.Module):
+        """Stub: NonLocal3d was removed in mmcv 2.x.
+        Not used when non_local=(0,0,0,0) (the CAVP default)."""
+        def __init__(self, *args, **kwargs):
+            super().__init__()
+        def forward(self, x):
+            return x
+
+try:
+    from mmcv.runner import _load_checkpoint, load_checkpoint
+except ImportError:
+    try:
+        from mmengine.runner import load_checkpoint
+        try:
+            from mmengine.runner.checkpoint import _load_checkpoint
+        except ImportError:
+            _load_checkpoint = load_checkpoint
+    except ImportError:
+        def _load_checkpoint(filename, *args, **kwargs):
+            return torch.load(filename, map_location='cpu')
+        def load_checkpoint(model, filename, *args, **kwargs):
+            state = torch.load(filename, map_location='cpu')
+            if 'state_dict' in state:
+                state = state['state_dict']
+            model.load_state_dict(state, strict=False)
+            return model
+
+try:
+    from mmcv.utils import print_log
+except ImportError:
+    try:
+        from mmengine.logging import print_log
+    except ImportError:
+        def print_log(msg, logger=None, level=logging.INFO):
+            print(msg)
+
+try:
+    from mmcv.utils import _BatchNorm
+except ImportError:
+    try:
+        from mmengine.utils import _BatchNorm
+    except ImportError:
+        _BatchNorm = (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d,
+                      nn.SyncBatchNorm)
+# ---------------------------------------------------------------------------
+
 from torch.nn.modules.utils import _ntuple, _triple
 
 from itertools import repeat

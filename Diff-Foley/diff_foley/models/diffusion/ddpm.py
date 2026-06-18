@@ -16,7 +16,13 @@ from contextlib import contextmanager
 from functools import partial
 from tqdm import tqdm
 from torchvision.utils import make_grid
-from pytorch_lightning.utilities.distributed import rank_zero_only
+try:
+    from pytorch_lightning.utilities.distributed import rank_zero_only
+except ImportError:
+    try:
+        from pytorch_lightning.utilities.rank_zero import rank_zero_only
+    except ImportError:
+        from lightning_fabric.utilities.rank_zero import rank_zero_only
 
 from diff_foley.util import log_txt_as_img, exists, default, ismap, isimage, mean_flat, count_params, instantiate_from_config
 from diff_foley.modules.ema import LitEma
