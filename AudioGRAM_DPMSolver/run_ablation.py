@@ -114,7 +114,11 @@ def main():
         fps=4, batch_size=40, device=device,
         config_path=args.cavp_config, ckpt_path=args.cavp_ckpt,
     )
-    cavp_feats = extract_cavp(args.video)   # (T, 512) numpy
+    tmp_dir = os.path.join(args.out_dir, "_temp")
+    os.makedirs(tmp_dir, exist_ok=True)
+    cavp_feats, _ = extract_cavp(
+        args.video, start_second=0, truncate_second=8.2, tmp_path=tmp_dir,
+    )   # cavp_feats: numpy (T, 512)
 
     # ── 2. Load models ────────────────────────────────────────────────────────
     print("\n[2/3] Loading models...")

@@ -1,0 +1,43 @@
+# exp_id: audiogram_flow_v1
+# Single-GPU fine-tune of MMAudio flow + AudioGRAM alignment losses
+
+# Data
+data_root: ./foleybench_test
+max_train_samples: null   # null = all available
+duration_sec: 8.0
+variant: large_44k_v2
+
+# Optimization
+batch_size: 1             # video encoding is memory-heavy
+num_epochs: 20
+learning_rate: 1.0e-5
+weight_decay: 1.0e-6
+grad_clip: 1.0
+warmup_steps: 100
+
+# Loss weights
+lambda_flow: 1.0           # standard flow-matching MSE
+lambda_align: 0.1          # Hunyuan-style representation alignment (CAVP)
+lambda_contrastive: 0.05   # signed Gram + negative video repulsion
+lambda_clap: 0.05          # text-audio alignment via CLAP
+contrastive_lambda: 0.5
+
+# Alignment encoders (frozen)
+use_cavp: true
+use_cavmae: false          # slower; enable after CAV-MAE Sync weights ready
+use_clap: true
+clap_model: laion/clap-htsat-fused
+cavp_config: ./Diff-Foley/inference/config/Stage1_CAVP.yaml
+cavp_ckpt: ./Diff-Foley/inference/diff_foley_ckpt/cavp_epoch66.ckpt
+cavmae_ckpt: ./AudioGRAM_Flow_CAVMAE/cavmae_vgg.pth
+neg_video_pool: ./Diff-Foley/inference/demo_videos
+
+# Checkpoints
+output_dir: ./AudioGRAM_Training/runs
+save_every_epochs: 2
+resume: null
+
+# Hardware
+device: cuda
+dtype: bfloat16
+num_workers: 0

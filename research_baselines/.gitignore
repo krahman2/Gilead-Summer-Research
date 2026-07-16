@@ -1,0 +1,8 @@
+# Vendor clones (git)
+vendor/
+
+# Downloaded weights
+checkpoints/
+
+# Generated audio
+outputs/

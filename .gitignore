@@ -52,3 +52,36 @@ Diff-Foley/inference/diff_foley_ckpt/
 
 # MDG external code (cloned separately)
 Diff-Foley/MDG/
+
+# Cloned upstream repos (install locally)
+MMAudio/
+AudioGRAM_CAVMAE/cav-mae/
+av-benchmark/
+esc50/
+
+# Research baselines: vendor clones + weights + outputs
+research_baselines/vendor/
+research_baselines/checkpoints/
+research_baselines/outputs/
+
+# Training artifacts
+AudioGRAM_Training/runs/
+AudioGRAM_Training/cache/
+AudioGRAM_Training/eval_outputs/
+AudioGRAM_Training/_cavp_tmp/
+
+# Eval outputs and benchmarks (regenerate locally)
+foleybench_eval/
+foleybench_test/videos/
+foleybench_test/audio/
+ablation_results_demo/
+ablation_results_flow_baseline/
+Diff-Foley/inference/ablation_results_demo/
+vggsound_test/
+av_eval/
+
+# Sweep / eval CSVs (regenerate locally)
+*_results.csv
+fad_*_vs_esc50.csv
+contrastive_clap_results.csv
+sweep_*.csv

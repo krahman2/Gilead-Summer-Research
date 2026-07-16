@@ -146,14 +146,15 @@ class DPMSolverGuidanceSampler:
         )
 
     def _off_model_fn(self, uncond, ns):
+        # guidance_type="uncond" calls model(x, t) — no condition argument.
+        # We bake `uncond` into the closure so apply_model still gets its 3rd arg.
+        ldm = self.ldm
+        u   = uncond
         return model_wrapper(
-            lambda x, t, c: self.ldm.apply_model(x, t, c),
+            lambda x, t: ldm.apply_model(x, t, u),
             ns,
             model_type="noise",
             guidance_type="uncond",
-            condition=uncond,
-            unconditional_condition=uncond,
-            guidance_scale=1.0,
         )
 
     def _cfg_model_fn(self, cond, uncond, ns):

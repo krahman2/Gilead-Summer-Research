@@ -52,7 +52,7 @@ CLAP_MODEL = "laion/larger_clap_general"
 SR_CLAP    = 48_000   # CLAP expects 48 kHz
 
 
-# ── Audio loading ─────────────────────────────────────────────────────────────
+# -- Audio loading -------------------------------------------------------------
 
 def load_wav_as_tensor(path: str, target_sr: int) -> torch.Tensor:
     """Load a .wav file and resample to target_sr.  Returns (samples,) float32."""
@@ -79,7 +79,7 @@ def load_wavs_from_dir(directory: str) -> list[tuple[str, torch.Tensor]]:
     return out
 
 
-# ── CLAP embedding ────────────────────────────────────────────────────────────
+# -- CLAP embedding ------------------------------------------------------------
 
 def load_clap(device: torch.device):
     """Load LAION CLAP model and processor. Downloads on first call."""
@@ -113,7 +113,7 @@ def embed_audio_waveform(
     return F.normalize(ea.squeeze(0), dim=0)
 
 
-# ── CLI ───────────────────────────────────────────────────────────────────────
+# -- CLI -----------------------------------------------------------------------
 
 def parse_args():
     p = argparse.ArgumentParser(description="Evaluate generated audio with CLAP score")
@@ -154,9 +154,9 @@ def main():
         print(f"  {stem:35s}  CLAP = {sim:.4f}")
 
     # Print summary table
-    print("\n─────────────────────────────────────────────────────────────")
+    print("\n-------------------------------------------------------------")
     print(f"{'Condition':<25}  {'N':>3}  {'Mean':>7}  {'Std':>6}  {'Min':>7}  {'Max':>7}")
-    print("─────────────────────────────────────────────────────────────")
+    print("-------------------------------------------------------------")
     rows = []
     for cond, sims in groups.items():
         arr = np.array(sims)
@@ -166,9 +166,10 @@ def main():
     for cond, n, mean, std, mn, mx in rows:
         std_s = f"{std:.4f}" if n > 1 else "  —  "
         print(f"{cond:<25}  {n:>3}  {mean:>7.4f}  {std_s:>6}  {mn:>7.4f}  {mx:>7.4f}")
-    print("─────────────────────────────────────────────────────────────")
+    print("-------------------------------------------------------------")
     print("\nHigher CLAP score = better semantic audio-text alignment (INDEPENDENT of CAVP).")
 
 
 if __name__ == "__main__":
     main()
+

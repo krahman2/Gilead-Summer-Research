@@ -56,16 +56,19 @@ def reencode_video_with_diff_fps(video_path: str, tmp_path: str, extraction_fps:
     os.makedirs(tmp_path, exist_ok=True)
 
     # form the path to tmp directory
+    # Use list-based subprocess to correctly handle paths with spaces
     if truncate_second is None:
         new_path = os.path.join(tmp_path, f'{Path(video_path).stem}_new_fps_{str(extraction_fps)}.mp4')
-        cmd = f'{which_ffmpeg()} -hide_banner -loglevel panic '
-        cmd += f'-y -i {video_path} -an -filter:v fps=fps={extraction_fps} {new_path}'
-        subprocess.call(cmd.split())
+        args = [which_ffmpeg(), '-hide_banner', '-loglevel', 'panic',
+                '-y', '-i', video_path, '-an',
+                '-filter:v', f'fps=fps={extraction_fps}', new_path]
     else:
         new_path = os.path.join(tmp_path, f'{Path(video_path).stem}_new_fps_{str(extraction_fps)}_truncate_{start_second}_{truncate_second}.mp4')
-        cmd = f'{which_ffmpeg()} -hide_banner -loglevel panic '
-        cmd += f'-y -ss {start_second} -t {truncate_second} -i {video_path} -an -filter:v fps=fps={extraction_fps} {new_path}'
-        subprocess.call(cmd.split())
+        args = [which_ffmpeg(), '-hide_banner', '-loglevel', 'panic',
+                '-y', '-ss', str(start_second), '-t', str(truncate_second),
+                '-i', video_path, '-an',
+                '-filter:v', f'fps=fps={extraction_fps}', new_path]
+    subprocess.call(args)
     return new_path
 
 
